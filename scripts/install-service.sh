@@ -4,8 +4,10 @@
 set -eu
 
 PROJECT_DIR=$(cd "$(dirname "$0")/.." && pwd)
-NODE=$(command -v node) || { echo "node not found in PATH" >&2; exit 1; }
+BIN="$PROJECT_DIR/target/release/power-meter"
 UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+
+(cd "$PROJECT_DIR" && cargo build --release)
 
 mkdir -p "$UNIT_DIR"
 cat > "$UNIT_DIR/power-meter.service" <<EOF
@@ -18,7 +20,7 @@ WorkingDirectory=$PROJECT_DIR
 # Set HOST=127.0.0.1 in .env to keep it local-only.
 Environment=HOST=0.0.0.0
 EnvironmentFile=-$PROJECT_DIR/.env
-ExecStart=$NODE $PROJECT_DIR/src/server.js
+ExecStart=$BIN
 Restart=on-failure
 
 [Install]
