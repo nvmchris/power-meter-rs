@@ -1,4 +1,8 @@
-# power-meter
+# power-meter-rs
+
+The Rust version of [power-meter](https://github.com/nvmchris/power-meter), which stays
+as the Node.js fallback. One small binary with the dashboard built in.
+
 
 Counts how much electricity this computer uses and shows it on a local dashboard:
 live watts, kWh and cost for today and in total, a 24-hour chart and a per-day table.
@@ -28,16 +32,17 @@ sudo scripts/enable-rapl.sh
 
 ## Install
 
-Needs Linux and Node.js 24 or newer (uses the built-in `node:sqlite`).
+Needs Linux and a Rust toolchain (`rustup` or your distribution's `rust` package).
+SQLite is compiled in, nothing else to install.
 
 ```bash
-npm install
+cargo build --release
 ```
 
 ## Run
 
 ```bash
-npm start
+./target/release/power-meter
 ```
 
 Then open <http://127.0.0.1:8104>. Settings are environment variables, see
@@ -58,12 +63,19 @@ project-hub (Tailscale/LAN). Put `HOST=127.0.0.1` into `.env` to keep it local-o
 Remove it again with `systemctl --user disable --now power-meter`.
 
 It is listed in project-hub as view-only (`"viewOnly": true`): the hub only opens it and
-cannot start or stop it. If you run `npm start` while the service is up, the second
+cannot start or stop it. If you start it by hand while the service is up, the second
 instance just waits for the port, so energy is never counted twice.
 
 ## Test
 
 ```bash
-npm test
-npm run lint
+cargo test
+cargo clippy --all-targets
 ```
+
+## Switching from the Node.js version
+
+The database format is the same, so the history carries over. Copy `data/power.db`
+(and `.env`, if you have one) from the `power-meter` folder into this one, stop the
+old service, then run `scripts/install-service.sh` here. It replaces the
+`power-meter` systemd unit with one that runs this binary.

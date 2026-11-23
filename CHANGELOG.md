@@ -6,6 +6,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Rewritten in Rust as a single binary with the dashboard built in. Settings,
+  API and the SQLite database are unchanged, so existing history carries over.
+  `scripts/install-service.sh` builds the binary and points the service at it.
+
 ### Added
 
 - Sampling of CPU and GPU power sensors with energy accumulated per minute in SQLite.
